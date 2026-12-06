@@ -70,14 +70,17 @@ Note: in the MSYS2 environment, you don't need `sudo` to run `pacman` commands b
 
 ### Install build-essential packages in MSYS2
 
-After update & upgrade, open the **MSYS2 MINGW64** shell window and run the following command:
+After update & upgrade, open the **MSYS2 UCRT64** shell window and run the following command:
 
-![image-20250305212652729](./RG-embed-envir-setup.assets/image-20250305212652729.png)
+<img width="400" alt="Screenshot 2026-12-05 214311" src="https://github.com/user-attachments/assets/5c028e35-43df-4145-9b9e-f15da6089547" /> <br>
 
-<img src="./RG-embed-envir-setup.assets/image-20250305212739548.png" alt="image-20250305212739548" style="zoom:67%;" />
+<img width="704" alt="image" src="https://github.com/user-attachments/assets/98a063c4-76e1-4b15-b5e7-4c8c4634c4f0" />
+
+
+> **Note:** MSYS2 deprecated the MINGW64 environment in 2026, so the old mingw-w64-x86_64-... packages no longer install. Use the MSYS2 UCRT64 shell and the ucrt package names below.
 
 ```shell
-pacman -S mingw-w64-x86_64-toolchain mingw-w64-x86_64-arm-none-eabi-toolchain mingw-w64-x86_64-ccache  mingw-w64-x86_64-openocd
+pacman -S mingw-w64-ucrt-x86_64-toolchain mingw-w64-ucrt-x86_64-arm-none-eabi-toolchain mingw-w64-ucrt-x86_64-ccache mingw-w64-ucrt-x86_64-openocd mingw-w64-ucrt-x86_64-gdb-multiarch mingw-w64-ucrt-x86_64-make
 # when the prompt asks "Enter a selection (default=all)", just hit enter and wait for it to install
 pacman -S --needed base-devel # we will use make installed here instead of mingw32-make installed from the previous command
 ```
@@ -86,19 +89,21 @@ Check installation with the following command and output:
 
 ```shell
 arm-none-eabi-gcc -v
-where make mingw32-make # run them in MINGW64 shell window as before
+where make mingw32-make arm-none-eabi-gcc
 ```
 
-<img src="./RG-embed-envir-setup.assets/image-20250305214959164.png" alt="image-20250305214959164" style="zoom:67%;" />
+<img width="764" alt="Screenshot 2026-12-06 014206" src="https://github.com/user-attachments/assets/1f6cdefd-e384-44b7-8265-c8e9401bd2be" /> <br>
 
-Go to Edit the environment system on your computer, in Advanced -> Environment Variables and follow the step below:
+Go to **System Properties** (win + R -> type: ``` sysdm.cpl ```)<br>
+Edit the environment system on your computer, in Advanced -> Environment Variables and follow the step below: <br>
 <img width="623" height="709" alt="Screenshot 2025-12-07 122834" src="https://github.com/user-attachments/assets/d703c927-7e74-49cf-ad5a-2ba44103ecfa" />
 
-Then add: `C:\msys64\mingw64\bin` and `C:\msys64\usr\bin` to systems environment variable `Path` in this order.
-
-<img width="872" height="464" alt="image" src="https://github.com/user-attachments/assets/c2784b90-49d8-4241-9045-c78ef9eee5ee" />
-
+Then add: `C:\msys64\ucrt64\bin` and `C:\msys64\usr\bin` to systems variable `Path` in this order.<br>
 ![image-20250305214548011](./RG-embed-envir-setup.assets/image-20250305214548011.png)
+
+<img width="638" alt="Screenshot 2026-12-06 020632" src="https://github.com/user-attachments/assets/0b3405a5-7f06-4f57-81e0-60509615c60b" />
+
+> Double click on Path and add the paths in.
 
 ### Install PowerShell 7
 
