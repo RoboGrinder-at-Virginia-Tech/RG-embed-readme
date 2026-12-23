@@ -36,7 +36,7 @@
 - [2. Tools and Setup](#2-tools-and-setup)
 - [3. Bringing Up a Robot: Recommended Order](#3-bringing-up-a-robot-recommended-order)
 - [4. DJI (RM) Motors: 3508 / 2006](#4-dji-rm-motors-3508--2006)
-- [5. DM 4310 Motors (Yaw & Pitch)](#5-dm-4310-motors-yaw--pitch)
+- [5. DM 4310 Motors (Yaw & Pitch)](#5-dm-motors)
 - [6. Gimbal Zero Point and Limits in Code](#6-gimbal-zero-point-and-limits-in-code)
 - [7. C-Board Orientation and IMU Calibration](#7-c-board-orientation-and-imu-calibration)
 - [8. Chassis Parameters](#8-chassis-parameters)
@@ -189,7 +189,7 @@ DJI motors **cannot store a zero point**, so you read the encoder value with the
 
 ---
 
-## 5. DM 4310 Motors (Yaw & Pitch)
+## 5. DM Motors
 
 > ⚠️ Disconnect the motor's **power and CAN from the robot** before any configuration (see [Safety](#1-safety-read-this-first)).
 > 
@@ -300,6 +300,9 @@ pitch_motor = DMMotorInit(&pitch_config, DM_MOTOR_MODE_MIT_TORQUE, 12.5f, 30.0f,
 4. Enter both values into the limit macros (see [§6.3](#63-angle-limits)).
 
 ---
+
+> Use Read or ReadParam to get values from motor
+> Use Set or WriteParam to set the values
 
 ## 6. Gimbal Zero Point and Limits in Code
 
