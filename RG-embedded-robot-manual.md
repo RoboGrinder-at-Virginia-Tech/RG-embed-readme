@@ -36,7 +36,7 @@
 - [2. Tools and Setup](#2-tools-and-setup)
 - [3. Bringing Up a Robot: Recommended Order](#3-bringing-up-a-robot-recommended-order)
 - [4. DJI (RM) Motors: 3508 / 2006](#4-dji-rm-motors-3508--2006)
-- [5. DM 4310 Motors (Yaw & Pitch)](#5-dm-motors)
+- [5. DM Motors](#5-dm-motors)
 - [6. Gimbal Zero Point and Limits in Code](#6-gimbal-zero-point-and-limits-in-code)
 - [7. C-Board Orientation and IMU Calibration](#7-c-board-orientation-and-imu-calibration)
 - [8. Chassis Parameters](#8-chassis-parameters)
