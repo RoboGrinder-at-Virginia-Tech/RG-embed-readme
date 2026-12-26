@@ -198,7 +198,7 @@ DJI motors **cannot store a zero point**, so you read the encoder value with the
 
 Every step in this section uses DM AC-Tools.
 
-1. Open **DM AC-Tools**. Download it from the RoboGrinder Google Drive: **2025-2026 → Embedded → software**.
+1. Open **DM AC-Tools**. Download it from the RoboGrinder Google Drive: **2026-2027 → Embedded → Software -> DMTool**.
 2. Change the language using the **language toggle at the bottom** of the window (it shows **CN** when set to Chinese).
 
 <img width="1704" height="1407" alt="image" src="https://github.com/user-attachments/assets/00d189de-ce85-4f7c-91ab-58fa0f64289a" />
