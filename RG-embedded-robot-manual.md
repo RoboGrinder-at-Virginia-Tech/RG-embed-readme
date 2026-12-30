@@ -47,9 +47,10 @@
 - [13. Operator UI](#13-operator-ui)
 - [14. OLED Screen](#14-oled-screen)
 - [15. Referee System](#15-referee-system)
-- [16. Adding New Hardware (Example: Radar Mount)](#16-adding-new-hardware-example-radar-mount)
-- [17. Troubleshooting and Known Issues](#17-troubleshooting-and-known-issues)
-- [18. Glossary](#18-glossary)
+- [16. Connecting Robot to Controller](#16-connecting-robot-to-controller)
+- [17. Adding New Hardware (Example: Radar Mount)](#17-adding-new-hardware-example-radar-mount)
+- [18. Troubleshooting and Known Issues](#18-troubleshooting-and-known-issues)
+- [19. Glossary](#19-glossary)
 
 ---
 
@@ -1273,9 +1274,119 @@ Other hardware updates follow each season's requirements.
 
 ---
 
-## 17. Troubleshooting and Known Issues
+## 16. Connecting Robot to Controller
 
-### 17.1 ME review checklist
+The robot is driven with the DJI **DT7** remote controller. Its receiver, the **DR16**, sits on the robot and plugs into the C-board's **DBUS** port. The code reads it on `huart3` (`rc_data = RemoteControlInit(&huart3);` in `robot_cmd.c`).
+
+> ⚠️ **The remote is not a kill switch.** Putting the right switch down makes the chassis and gimbal go limp, but it doesn't cut power. Keep the wireless kill switch connected for testing (see [Safety](#1-safety-read-this-first)).
+> 
+
+### 16.1 Connect the receiver
+
+**What you need:** the DT7 remote (charged), the DR16 receiver, and the 3-pin cable that comes with it.
+
+1. **Power off** the robot.
+2. Connect the receiver's **DBUS** port to the C-board's **DBUS** port with the 3-pin cable.
+
+### 16.2 Pair (link) the remote and the receiver
+
+You only need to do this for a **new remote or receiver**, or if they won't connect. Steps from the *DJI DT7&DR16 RC System User Manual*:
+
+1. **Before powering on**, set the remote's **right switch DOWN** and **left switch to the MIDDLE**, so nothing moves or fires when it connects (see [§16.4](#164-controls-infantry-robot_cmdc)).
+2. Power on the robot. This powers the C-board and the receiver.
+3. Turn on the remote and hold it **0.5–1 m** from the receiver.
+4. Poke the receiver's **link button** with a thin object (such as a paperclip) and hold it until the receiver's LED **blinks red**, then let go.
+<img width="368" height="455" alt="Screenshot 2026-12-29 194731" src="https://github.com/user-attachments/assets/02bbbfb2-3bd9-428d-892e-226345563866" />
+5. When the receiver's LED turns **solid green**, the remote and receiver are linked.
+
+### 16.3 Check it worked
+
+- ✅ The receiver's LED is **solid green**.
+- ✅ The **OLED** shows a check mark next to **DBUS** (remote receiver online, see [§14.2](#142-what-the-oled-shows)).
+- ✅ **In Ozone:** watch `rc_data[0].rc`. Each stick (`rocker_l_`, `rocker_l1`, `rocker_r_`, `rocker_r1`) reads about **0** when centered and up to about **±660** at full deflection. `switch_left` and `switch_right` change when you flip the switches.
+
+> 💡 Small stick values near the center are ignored: `DJI_RC_DEADBAND` is **10** (in `robot_cmd.c`).
+> 
+
+### 16.4 Controls (Infantry `robot_cmd.c`)
+
+These are the controls in the **Infantry** `robot_cmd.c`. The Sentry uses its own command file (`robot_cmd_sentry.c` or the Sentry branch's `robot_cmd.c`) with different controls, so check that file for the Sentry.
+
+**Sticks:**
+
+| Stick | Does |
+| --- | --- |
+| Right stick, up/down | Chassis forward/backward |
+| Right stick, left/right | Chassis sideways |
+| Left stick, left/right | Gimbal yaw (also chassis rotation when the right switch is in the middle) |
+| Left stick, up/down | Gimbal pitch |
+
+**Right switch (chassis and gimbal mode):**
+
+| Position | Mode |
+| --- | --- |
+| **Down** | **Zero force:** chassis and gimbal go limp. Use this when powering on and as a quick stop. |
+| **Middle** | Chassis **doesn't follow** the gimbal; gimbal in free (encoder) mode. No auto-aim. |
+| **Up** | Chassis **follows** the gimbal; gimbal in gyro (IMU) mode. Auto-aim can take over the gimbal when it's locked on. **F** starts spinning, **G** stops it. Holding the side **dial** turned one way or the other starts an inspection spin. |
+
+**Left switch (shooting):**
+
+| Action | Does |
+| --- | --- |
+| Flip **up** (from the middle) | **Toggles** the friction wheels on/off |
+| **Middle** | Friction wheels from the keyboard: **Q** on, **E** off |
+| Flip **down** (friction wheels on) | Fires **one** bullet |
+| Hold **down** for 2 s (friction wheels on) | **Continuous fire** at 12 bullets/s |
+
+**Mouse and keyboard** (through the operator client): left mouse button = continuous fire, right mouse button = auto-aim lock, **X** = auto-aim assist, **Z** = auto-aim off.
+
+> ⚠️ **If the remote loses connection,** the chassis and gimbal switch to zero force (`EmergencyHandler()` in `robot_cmd.c`). That handler doesn't turn off the friction wheels, so **turn the friction wheels off (left switch) before you put the remote down.**
+> 
+
+### 16.5 Troubleshooting
+
+| Problem | Check |
+| --- | --- |
+| Receiver LED isn't solid green | Remote is on and within range; redo the pairing ([§16.2](#162-pair-link-the-remote-and-the-receiver)) |
+| LED is green but the robot doesn't respond | 3-pin cable is plugged into the C-board's **DBUS** port; OLED shows **DBUS** online |
+| Robot moves on its own when the remote turns on | The switches weren't in the safe positions (right down, left middle) |
+| Robot doesn't move with the right switch down | That's expected: down = zero force |
+
+---
+
+## 17. Adding New Hardware (Example: Radar Mount)
+
+In Season 26, the minimum size rule for the Sentry matched the Infantry, so we added code to **raise and lower a radar mount**. Use this as a template for adding new hardware.
+
+**Approach:**
+
+1. **Put it with similar logic.** The radar mount works like the **ammunition hatch servo**, so it lives in the same file: `robot_cmd.c`.
+2. **Register the motors.** It uses **two 2006 motors**. Follow the registration code for the feeder motors.
+3. **Set directions.** There's one motor on each side, so they spin in **opposite** directions. Set this when registering them.
+4. **Control logic.** It's raised and lowered with the remote controller after power-up, like the ammunition hatch. Follow the `servoControl` logic.
+5. **Auto-stop at the limit.** Reuse the **stall detection** logic from the feeder motor.
+6. **Make it configurable.** Add macros in `robot_def.h` so each robot can enable or configure it.
+
+**Result:**
+
+- `robot_cmd.c`: `lidar_stand_config`, `LidarStandControl`
+- `robot_def.h`: under `// Robot Accessories`
+
+```c
+// Robot accessories
+// #define SERVO
+// #define LIDAR_STAND
+```
+
+To enable an accessory on a robot, **uncomment** its line. Both are off by default.
+
+Other hardware updates follow each season's requirements.
+
+---
+
+## 18. Troubleshooting and Known Issues
+
+### 18.1 ME review checklist
 
 Attend the **ME final review meeting** and check:
 
@@ -1285,7 +1396,7 @@ Attend the **ME final review meeting** and check:
 - [ ]  New hardware that needs embedded control is **practical to implement in code**
 - [ ]  Yaw and pitch motor **mounting orientation** is easy to debug
 
-### 17.2 Quick checks
+### 18.2 Quick checks
 
 | Symptom | First thing to check |
 | --- | --- |
@@ -1298,7 +1409,7 @@ Attend the **ME final review meeting** and check:
 | UI lags | Too much UI data or updates too often |
 | Pitch pushes down and locks at the hard limit | **Resolved:** caused by the motor PID's **max out** setting |
 
-### 17.3 C-board freezes (open issue)
+### 18.3 C-board freezes (open issue)
 
 **Symptoms:**
 
@@ -1315,7 +1426,7 @@ Attend the **ME final review meeting** and check:
     ![Disable watchdog init](https://cdn.nlark.com/yuque/0/2025/png/21689302/1764314628982-3c3f2dfb-cc62-4abd-8e1d-a34587bab5f4.png)
 - [ ]  Root cause still under investigation
 
-### 17.4 Yaw doesn't initialize facing forward after a DM firmware upgrade (open issue)
+### 18.4 Yaw doesn't initialize facing forward after a DM firmware upgrade (open issue)
 
 - The C-board debug logs show the yaw zero point shifted. The DM debugger shows the motor's zero point is **still aligned forward**, so it's **not** gear skipping or a mechanical issue.
 - **Current workaround:**
@@ -1324,14 +1435,14 @@ Attend the **ME final review meeting** and check:
 - Suspected cause: C-board code. Reflashing the same program sometimes fixes it, but not always.
 - [ ]  Root cause still under investigation
 
-### 17.5 Other tips
+### 18.5 Other tips
 
 - **Motor IDs and orientation:** When installing motors, double-check the IDs and orientation, **especially the chassis motors!** Mistakes mean rework.
 - **Sentry video:** The Sentry (Shao Bing) video transmission doesn't show a live feed. You can switch the main controller to **Infantry** mode so ME can use the RM operator client to debug trajectory.
 - **Swapping `robot_cmd.c`:** The biggest difference between the Infantry and Sentry code is `robot_cmd.c`. You can flash the Sentry version onto an Infantry (and vice versa). This helps software debugging: with the Sentry version, putting the **right joystick in the middle enables auto-aim**, without opening the operator terminal and pressing the right mouse button.
 - **2026 client mouse:** The up/down mouse direction seemed reversed. It might be a bug, or it might need to be reversed at the embedded level.
 
-### 17.6 Old video transmission: status light is green/yellow but there's no video
+### 18.6 Old video transmission: status light is green/yellow but there's no video
 
 From the DJI video transmission troubleshooting guide. Try these in order:
 
@@ -1343,7 +1454,7 @@ From the DJI video transmission troubleshooting guide. Try these in order:
 2. **Firewall is blocking the video:** Turn off the firewall.
 3. **One-time startup glitch:** Restart the **receiver** (plug in the USB cable first, then the power adapter). If there's still no video, restart the **transmitter** too.
 
-### 17.7 Setting up RFID cards
+### 18.7 Setting up RFID cards
 
 1. Change the language of the **referee system on the robot** to **Chinese**. The RFID setup options only show up in Chinese.
 2. Open the RFID settings and assign the card to a **field location**.
@@ -1352,7 +1463,7 @@ From the DJI video transmission troubleshooting guide. Try these in order:
 
 ---
 
-## 18. Glossary
+## 19. Glossary
 
 | Term | Meaning |
 | --- | --- |
