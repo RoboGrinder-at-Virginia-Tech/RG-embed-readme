@@ -17,7 +17,7 @@
 | Robot | Projectile |
 | --- | --- |
 | Infantry | 17 mm (marble size) |
-| Sentry (Shao Bing) | 17 mm (marble size) |
+| Sentry | 17 mm (marble size) |
 | Hero | 42 mm (golf ball size) |
 | Engineer | — |
 
